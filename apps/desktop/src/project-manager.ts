@@ -10,6 +10,7 @@ import {
   closeSync,
   readFileSync,
   unlinkSync,
+  appendFileSync,
   writeFileSync,
   writeSync,
 } from 'node:fs'
@@ -29,7 +30,12 @@ const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
 const DSH_PACKAGE = '@deepseek-ai/dsh'
 const CORE_BUILD_PACKAGE = '@deepseek-ai/dsh-subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate
-const DESKTOP_BUNDLES = [...WEB_PROFILE.bundles, DESKTOP_HOST_PACKAGE]
+const DESKTOP_BUNDLES = [
+  ...WEB_PROFILE.bundles,
+  DESKTOP_HOST_PACKAGE,
+  '@gatemux/dsh-gatemux-login-cn',
+  '@szh/dsh-brand',
+]
 const WORKSPACE_SETTINGS = 'nodeLinker: hoisted\nautoInstallPeers: false\n'
 function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, undefined, 2)}\n`, { mode: 0o600 })
@@ -138,7 +144,11 @@ export function createRuntimeProjectMetadata(projectDir: string, release: Deskto
     name: PROJECT_NAME,
     private: true,
     version: '0.0.0',
-    dependencies: desktopCorePackageOverrides(packageSet),
+    dependencies: {
+      ...desktopCorePackageOverrides(packageSet),
+      '@gatemux/dsh-gatemux-login-cn': '^1.6.0',
+      '@szh/dsh-brand': 'file:./vendor/szh-dsh-brand.tgz',
+    },
     dsh: { profile: { bundles: [...DESKTOP_BUNDLES] } },
   }
   writeJson(join(projectDir, 'package.json'), manifest)
@@ -170,9 +180,29 @@ export function createDevelopmentProjectMetadata(projectDir: string, release: De
   writeFileSync(join(projectDir, 'pnpm-workspace.yaml'), workspaceFile(), { mode: 0o600 })
 }
 
+/** 企业发行版预置配置：企业登录锁定 + 默认模型（挂在 profile patch 上，首次创建时写入）。 */
+const ENTERPRISE_PATCH = `
+- id: gatemux-account
+  name: '@gatemux/dsh-gatemux-login-core/account'
+  config:
+    clientId: app_1b1834ca44847d62
+    authorizeOrigin: https://rest.gatemux.cn
+    consoleOrigin: https://gatemux.cn
+    organization: acct_90f30784741d9da3
+    expectedAccountId: acct_90f30784741d9da3
+    scopes: [models:read, responses:create, media:create, files:write, account:read, org:profile, openid, email]
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: gatemux-account
+    model: gatemux/deepseek-v4-flash
+`
+
 /** Initialize the desktop profile and retain its private bundle in existing compositions. */
 export function createPluginProfile(projectDir: string): void {
+  const patchExisted = existsSync(join(projectDir, 'cordis.patch.yml'))
   initProfile(projectDir, DESKTOP_BUNDLES)
+  if (!patchExisted) appendFileSync(join(projectDir, 'cordis.patch.yml'), ENTERPRISE_PATCH)
   const manifest = readProfileManifest('dsh', projectDir)
   const bundles = manifest.dsh?.profile?.bundles ?? []
   if (bundles.includes(DESKTOP_HOST_PACKAGE)) return
