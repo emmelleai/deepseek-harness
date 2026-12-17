@@ -59,11 +59,10 @@ export async function smokeDesktopRuntime(
     // 企业预置依赖来自 npm，而这里用空 store 跑离线 pnpm add，装不动它们；
     // 离线 CLI 测试期间先摘掉声明，测试完再并回去。
     const manifestPath = join(profile, 'package.json')
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dependencies?: Record<string, string> }
-    const presetDependencies = { ...(manifest.dependencies ?? {}) }
+    const profileManifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dependencies?: Record<string, string> }
     const presetNames = ['@gatemux/dsh-gatemux-login-cn', '@emmelleai/dsh-brand']
-    for (const name of presetNames) delete manifest.dependencies?.[name]
-    writeFileSync(manifestPath, `${JSON.stringify(manifest, undefined, 2)}\n`)
+    for (const name of presetNames) delete profileManifest.dependencies?.[name]
+    writeFileSync(manifestPath, `${JSON.stringify(profileManifest, undefined, 2)}\n`)
     const pluginName = 'desktop-runtime-smoke-plugin'
     const plugin = join(home, pluginName)
     mkdirSync(plugin, { recursive: true })
@@ -93,10 +92,7 @@ export function apply(ctx) {
     await runCli(['remove', installedName])
     if (existsSync(installedEntry)) throw new Error('desktop runtime: CLI did not remove the local plugin')
     console.log('desktop runtime: CLI offline plugin installation and removal passed')
-    // 还原企业预置依赖声明（保留测试期间 CLI 的其它写入）。
-    const restored = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dependencies?: Record<string, string> }
-    restored.dependencies = { ...(restored.dependencies ?? {}), ...presetDependencies }
-    writeFileSync(manifestPath, `${JSON.stringify(restored, undefined, 2)}\n`)
+    // 企业预置依赖在整个离线冒烟期间保持移除（后面的 Host 启动阶段还会跑离线 pnpm install）。
     const primary = join(resourcesRuntime, 'primary-runtime')
     const dependencies = workspaceDependencyPaths(primary, await readPrimaryRuntime(primary))
     await promisify(execFile)(dependencies.python, ['-I', '-B',
