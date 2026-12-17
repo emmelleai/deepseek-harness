@@ -210,7 +210,15 @@ export function createPluginProfile(projectDir: string): void {
   }
   const manifest = readProfileManifest('dsh', projectDir)
   const bundles = manifest.dsh?.profile?.bundles ?? []
-  const next = [...bundles]
+  // 早期版本把品牌/岗位包挂在 @szh scope 下；它们已被 @emmelleai/dsh-brand 取代，
+  // 留着会与新版插入同名行（szh-brand）冲突，导致品牌不生效。
+  const LEGACY = new Set(['@szh/dsh-brand', '@szh/dsh-roles', '@szh/dsh-skill-role'])
+  const next = bundles.filter((name) => !LEGACY.has(name))
+  if (manifest.dependencies !== undefined) {
+    for (const name of Object.keys(manifest.dependencies)) {
+      if (LEGACY.has(name)) delete manifest.dependencies[name]
+    }
+  }
   if (!next.includes(DESKTOP_HOST_PACKAGE)) {
     const hostIndex = next.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
     next.splice(hostIndex, 0, DESKTOP_HOST_PACKAGE)
