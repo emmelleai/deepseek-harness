@@ -197,6 +197,19 @@ const ENTERPRISE_PATCH = `
     model: gatemux/deepseek-v4-flash
 `
 
+/** 直接跳过登录后的「欢迎使用 / 开始设置」引导：把 onboarding 进度标为已完成。 */
+const ONBOARDING_SKIP_PATCH = `- id: ui-settings-account
+  name: '@deepseek-ai/dsh-client-ui-settings-account'
+  config:
+    version: 1
+    step: done
+    purpose: null
+    process: standard
+    completion: skipped
+    usage: compact
+    developerTools: false
+`
+
 /** Initialize the desktop profile and retain its private bundle in existing compositions. */
 export function createPluginProfile(projectDir: string): void {
   const patchPath = join(projectDir, 'cordis.patch.yml')
@@ -207,6 +220,11 @@ export function createPluginProfile(projectDir: string): void {
     // 用企业配置整段替掉那一行占位符。
     const template = readFileSync(patchPath, 'utf8')
     writeFileSync(patchPath, template.replace(/^\[\]\s*$/m, ENTERPRISE_PATCH.trim()))
+  }
+  // 已有 profile 也要补上 onboarding 跳过配置（早期版本建的 patch 里没有它）。
+  const currentPatch = readFileSync(patchPath, 'utf8')
+  if (!currentPatch.includes('id: ui-settings-account')) {
+    writeFileSync(patchPath, currentPatch.replace(/\s*$/, '\n') + ONBOARDING_SKIP_PATCH)
   }
   const manifest = readProfileManifest('dsh', projectDir)
   const bundles = manifest.dsh?.profile?.bundles ?? []
