@@ -29,11 +29,11 @@ const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
 const DSH_PACKAGE = '@deepseek-ai/dsh'
 const CORE_BUILD_PACKAGE = '@deepseek-ai/dsh-subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate
+const ENTERPRISE_BUNDLES = ['@gatemux/dsh-gatemux-login-cn', '@szh/dsh-brand']
 const DESKTOP_BUNDLES = [
   ...WEB_PROFILE.bundles,
   DESKTOP_HOST_PACKAGE,
-  '@gatemux/dsh-gatemux-login-cn',
-  '@szh/dsh-brand',
+  ...ENTERPRISE_BUNDLES,
 ]
 const WORKSPACE_SETTINGS = 'nodeLinker: hoisted\nautoInstallPeers: false\n'
 function writeJson(path: string, value: unknown): void {
@@ -210,9 +210,14 @@ export function createPluginProfile(projectDir: string): void {
   }
   const manifest = readProfileManifest('dsh', projectDir)
   const bundles = manifest.dsh?.profile?.bundles ?? []
-  if (bundles.includes(DESKTOP_HOST_PACKAGE)) return
-  const hostIndex = bundles.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
-  writeProfileBundles(projectDir, manifest, [
-    ...bundles.slice(0, hostIndex), DESKTOP_HOST_PACKAGE, ...bundles.slice(hostIndex),
-  ])
+  const next = [...bundles]
+  if (!next.includes(DESKTOP_HOST_PACKAGE)) {
+    const hostIndex = next.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
+    next.splice(hostIndex, 0, DESKTOP_HOST_PACKAGE)
+  }
+  // 已有 profile 也要补上企业版预置的 bundle：老版本建的 profile 里没有它们。
+  for (const name of ENTERPRISE_BUNDLES) {
+    if (!next.includes(name)) next.push(name)
+  }
+  if (next.length !== bundles.length) writeProfileBundles(projectDir, manifest, next)
 }
