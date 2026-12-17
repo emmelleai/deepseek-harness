@@ -146,7 +146,7 @@ export function createRuntimeProjectMetadata(projectDir: string, release: Deskto
     dependencies: {
       ...desktopCorePackageOverrides(packageSet),
       '@gatemux/dsh-gatemux-login-cn': '^1.6.0',
-      '@emmelleai/dsh-brand': 'file:./vendor/emmelleai-dsh-brand.tgz',
+      '@emmelleai/dsh-brand': '^0.1.0',
     },
     dsh: { profile: { bundles: [...DESKTOP_BUNDLES] } },
   }
