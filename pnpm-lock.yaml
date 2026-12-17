@@ -1038,8 +1038,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/workspace/workspace
       '@emmelleai/dsh-brand':
-        specifier: ^0.1.1
-        version: 0.1.1
+        specifier: ^0.2.0
+        version: 0.2.0
       '@gatemux/dsh-gatemux-login-cn':
         specifier: ^1.6.0
         version: 1.6.0(345b8fb8504c98cdd7723764d635d347)
@@ -26351,8 +26351,11 @@ packages:
     engines: {node: '>=14.14'}
     hasBin: true
 
-  '@emmelleai/dsh-brand@0.1.1':
-    resolution: {integrity: sha512-s2TAS9VosIRGnb4BYo6M8jRrbWDKMXm90Z1hn6t1m+2a1J4xb/0BYeXGf0HGjcyZaK2I4EsXi0cIpzqWdYJPww==}
+  '@emmelleai/dsh-brand-core@0.1.0':
+    resolution: {integrity: sha512-ujiNEK56ZFgnmY7ubUMi75ufxyiHWnTHJubwuMaZhOPbopnkJegU3lPXHeNOrFZ5C6nuJYfHaAp7WWQj5WWsFA==}
+
+  '@emmelleai/dsh-brand@0.2.0':
+    resolution: {integrity: sha512-+EwvX3RE0jk4q5vx/tkmAagKqyQEBTAIkBrVFitBmtqyrW9/CwpkMUH6YvWCkI3AWtieDUaErM4uXfnMxfQB9w==}
 
   '@emnapi/core@1.10.0':
     resolution: {integrity: sha512-yq6OkJ4p82CAfPl0u9mQebQHKPJkY7WrIuk205cTYnYe+k2Z8YBh11FrbRG/H6ihirqcacOgl2BIO8oyMQLeXw==}
@@ -35121,7 +35124,11 @@ snapshots:
       - supports-color
     optional: true
 
-  '@emmelleai/dsh-brand@0.1.1': {}
+  '@emmelleai/dsh-brand-core@0.1.0': {}
+
+  '@emmelleai/dsh-brand@0.2.0':
+    dependencies:
+      '@emmelleai/dsh-brand-core': 0.1.0
 
   '@emnapi/core@1.10.0':
     dependencies:
