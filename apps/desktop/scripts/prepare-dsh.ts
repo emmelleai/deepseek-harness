@@ -132,7 +132,7 @@ async function main(): Promise<void> {
       cpSync(join(PACKAGE_SET_ROOT, DESKTOP_PACKAGES_DIR), join(BUILD_ROOT, DESKTOP_PACKAGES_DIR), { recursive: true })
       // 预置的私有品牌包：先放进运行时项目目录，profile 依赖里的 file:./vendor/… 才能解析。
       mkdirSync(join(BUILD_ROOT, 'vendor'), { recursive: true })
-      copyFileSync(join(APP_ROOT, 'vendor', 'szh-dsh-brand.tgz'), join(BUILD_ROOT, 'vendor', 'szh-dsh-brand.tgz'))
+      copyFileSync(join(APP_ROOT, 'vendor', 'emmelleai-dsh-brand.tgz'), join(BUILD_ROOT, 'vendor', 'emmelleai-dsh-brand.tgz'))
       createRuntimeProjectMetadata(BUILD_ROOT, release)
       return prepareRuntimePatches(BUILD_ROOT, resolve(APP_ROOT, '..', '..'))
     })

@@ -29,7 +29,7 @@ const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
 const DSH_PACKAGE = '@deepseek-ai/dsh'
 const CORE_BUILD_PACKAGE = '@deepseek-ai/dsh-subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate
-const ENTERPRISE_BUNDLES = ['@gatemux/dsh-gatemux-login-cn', '@szh/dsh-brand']
+const ENTERPRISE_BUNDLES = ['@gatemux/dsh-gatemux-login-cn', '@emmelleai/dsh-brand']
 const DESKTOP_BUNDLES = [
   ...WEB_PROFILE.bundles,
   DESKTOP_HOST_PACKAGE,
@@ -146,7 +146,7 @@ export function createRuntimeProjectMetadata(projectDir: string, release: Deskto
     dependencies: {
       ...desktopCorePackageOverrides(packageSet),
       '@gatemux/dsh-gatemux-login-cn': '^1.6.0',
-      '@szh/dsh-brand': 'file:./vendor/szh-dsh-brand.tgz',
+      '@emmelleai/dsh-brand': 'file:./vendor/emmelleai-dsh-brand.tgz',
     },
     dsh: { profile: { bundles: [...DESKTOP_BUNDLES] } },
   }
