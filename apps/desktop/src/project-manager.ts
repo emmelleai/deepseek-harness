@@ -242,7 +242,10 @@ export function createPluginProfile(projectDir: string): void {
   // ModuleNotFoundError: Cannot find package '@emmelleai/dsh-brand'。
   // 只留在 bundles 列表里，由安装作用域（desktop-host 依赖图）提供即可加载。
   for (const name of ['@gatemux/dsh-gatemux-login-cn', '@emmelleai/dsh-brand']) {
-    delete manifest.dependencies?.[name]
+    // 只有「声明了但 profile node_modules 里没有」的残留才删；用户通过插件页真正
+    // 装进 profile 的依赖要保留，否则会在下次启动被清掉。
+    const installed = existsSync(join(projectDir, 'node_modules', ...name.split('/')))
+    if (!installed) delete manifest.dependencies?.[name]
   }
   if (!next.includes(DESKTOP_HOST_PACKAGE)) {
     const hostIndex = next.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
