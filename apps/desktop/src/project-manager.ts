@@ -219,6 +219,13 @@ export function createPluginProfile(projectDir: string): void {
       if (LEGACY.has(name)) delete manifest.dependencies[name]
     }
   }
+  // 同时写进 profile 自己的 dependencies：插件页的「已安装插件」清单读的是这里。
+  // 只放在 bundles 里会被当作安装作用域内置包，能加载但不可见、不可启停。
+  const ENTERPRISE_DEPENDENCIES: Record<string, string> = {
+    '@gatemux/dsh-gatemux-login-cn': '^1.6.0',
+    '@emmelleai/dsh-brand': '^0.1.0',
+  }
+  manifest.dependencies = { ...(manifest.dependencies ?? {}), ...ENTERPRISE_DEPENDENCIES }
   if (!next.includes(DESKTOP_HOST_PACKAGE)) {
     const hostIndex = next.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
     next.splice(hostIndex, 0, DESKTOP_HOST_PACKAGE)
@@ -227,5 +234,5 @@ export function createPluginProfile(projectDir: string): void {
   for (const name of ENTERPRISE_BUNDLES) {
     if (!next.includes(name)) next.push(name)
   }
-  if (next.length !== bundles.length) writeProfileBundles(projectDir, manifest, next)
+  writeProfileBundles(projectDir, manifest, next)
 }
