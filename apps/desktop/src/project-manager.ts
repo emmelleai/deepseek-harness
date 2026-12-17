@@ -10,7 +10,6 @@ import {
   closeSync,
   readFileSync,
   unlinkSync,
-  appendFileSync,
   writeFileSync,
   writeSync,
 } from 'node:fs'
@@ -200,9 +199,15 @@ const ENTERPRISE_PATCH = `
 
 /** Initialize the desktop profile and retain its private bundle in existing compositions. */
 export function createPluginProfile(projectDir: string): void {
-  const patchExisted = existsSync(join(projectDir, 'cordis.patch.yml'))
+  const patchPath = join(projectDir, 'cordis.patch.yml')
+  const patchExisted = existsSync(patchPath)
   initProfile(projectDir, DESKTOP_BUNDLES)
-  if (!patchExisted) appendFileSync(join(projectDir, 'cordis.patch.yml'), ENTERPRISE_PATCH)
+  if (!patchExisted) {
+    // 模板是一个空数组 `[]`，直接追加会得到「[] 后面跟块序列」的非法 YAML；
+    // 用企业配置整段替掉那一行占位符。
+    const template = readFileSync(patchPath, 'utf8')
+    writeFileSync(patchPath, template.replace(/^\[\]\s*$/m, ENTERPRISE_PATCH.trim()))
+  }
   const manifest = readProfileManifest('dsh', projectDir)
   const bundles = manifest.dsh?.profile?.bundles ?? []
   if (bundles.includes(DESKTOP_HOST_PACKAGE)) return
