@@ -146,7 +146,7 @@ export function createRuntimeProjectMetadata(projectDir: string, release: Deskto
     dependencies: {
       ...desktopCorePackageOverrides(packageSet),
       '@gatemux/dsh-gatemux-login-cn': '^1.6.0',
-      '@emmelleai/dsh-brand': '^0.1.0',
+      '@emmelleai/dsh-brand': '^0.1.1',
     },
     dsh: { profile: { bundles: [...DESKTOP_BUNDLES] } },
   }
@@ -223,7 +223,7 @@ export function createPluginProfile(projectDir: string): void {
   // 只放在 bundles 里会被当作安装作用域内置包，能加载但不可见、不可启停。
   const ENTERPRISE_DEPENDENCIES: Record<string, string> = {
     '@gatemux/dsh-gatemux-login-cn': '^1.6.0',
-    '@emmelleai/dsh-brand': '^0.1.0',
+    '@emmelleai/dsh-brand': '^0.1.1',
   }
   manifest.dependencies = { ...(manifest.dependencies ?? {}), ...ENTERPRISE_DEPENDENCIES }
   if (!next.includes(DESKTOP_HOST_PACKAGE)) {
