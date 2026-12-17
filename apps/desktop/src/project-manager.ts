@@ -219,13 +219,13 @@ export function createPluginProfile(projectDir: string): void {
       if (LEGACY.has(name)) delete manifest.dependencies[name]
     }
   }
-  // 同时写进 profile 自己的 dependencies：插件页的「已安装插件」清单读的是这里。
-  // 只放在 bundles 里会被当作安装作用域内置包，能加载但不可见、不可启停。
-  const ENTERPRISE_DEPENDENCIES: Record<string, string> = {
-    '@gatemux/dsh-gatemux-login-cn': '^1.6.0',
-    '@emmelleai/dsh-brand': '^0.1.1',
+  // 不要写进 profile 的 dependencies：一旦声明却未装进 profile 的 node_modules，
+  // 解析器会认为它「已声明但未安装」而不再回落到打包安装作用域，结果是
+  // ModuleNotFoundError: Cannot find package '@emmelleai/dsh-brand'。
+  // 只留在 bundles 列表里，由安装作用域（desktop-host 依赖图）提供即可加载。
+  for (const name of ['@gatemux/dsh-gatemux-login-cn', '@emmelleai/dsh-brand']) {
+    delete manifest.dependencies?.[name]
   }
-  manifest.dependencies = { ...(manifest.dependencies ?? {}), ...ENTERPRISE_DEPENDENCIES }
   if (!next.includes(DESKTOP_HOST_PACKAGE)) {
     const hostIndex = next.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
     next.splice(hostIndex, 0, DESKTOP_HOST_PACKAGE)
